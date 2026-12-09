@@ -6,6 +6,8 @@ Paste or upload code, add test cases, and get:
 - **Verdict per test**: AC, WA, TLE, MLE, RE, CE, OLE (and SA for static-only languages)
 - **CPU time, wall time and peak memory** per test, plus "your code" time with the language's start-up cost subtracted
 - **Big-O time & space** for every function and overall, with the reason for each estimate
+- **Stack analyzer** (C, C++, Python): a traced run on test 1 records every push/pop of the call stack, with a step-by-step replay, stack size over time, the deepest moment and each function's share of the peak
+- **Debug mode**: C/C++ built with `-O0 -g -DLOCAL`, AddressSanitizer + UBSan and STL checks (Java `-ea`, Python `-X dev`)
 - **Line profile**: each source line's cost, with ★ marking the lines that decide the total
 - **Scaling test**: runs the program on growing random inputs, fits the growth on log–log axes and checks it against the static estimate
 - **Graphs**: per-test time and memory, function cost comparison, your complexity drawn against common classes, measured scaling curves vs. the predicted curve, and verdict/time history
@@ -61,6 +63,8 @@ python3 judge/server.py --no-history          # don't save submissions to judge/
 ```
 judge/
   server.py                 judge API: job queue, sandboxed runner, checkers, Big-O analysis
+  stack_hook.c              stack tracer linked into C/C++ (-finstrument-functions)
+  stack_trace.py            stack tracer for Python (sys.setprofile)
   data/                     saved submissions (created on first run)
   web/                      Next.js 16 frontend (App Router, TypeScript)
     app/layout.tsx          fonts, metadata, theme bootstrap
@@ -70,7 +74,7 @@ judge/
     components/SubmitForm.tsx  editor, test cases, judge settings
     components/CodeEditor.tsx  CodeMirror 6 with the per-line complexity gutter
     components/ResultPanel.tsx verdict, pipeline, KPIs, result tabs
-    components/tabs/*       Overview, Tests, Complexity, Line profile, Scaling, Compiler
+    components/tabs/*       Overview, Tests, Stack, Line profile, Scaling, Compiler
     components/StatusView.tsx  submissions dashboard
     components/ApiView.tsx  API documentation page
     lib/                    API client, types, chart configs (Chart.js), samples

@@ -21,10 +21,30 @@ private:
      * Tries every possible digit choice recursively
      * and counts the valid good strings.
      */
+    // [Stack visualization] Current number of generateStrings frames
+    // on the call stack, and the maximum it ever reached.
+    int currentDepth = 0;
+    int maxDepth = 0;
+
+    // [Stack visualization] Prints the stack as a column of frames.
+    void printStack(const string& action, int index, int n) {
+        cout << string(currentDepth * 2, ' ') << action
+             << " generateStrings(index=" << index << ", n=" << n << ")"
+             << "   | stack size = " << currentDepth << endl;
+    }
+
     long long generateStrings(int index, int n) {
+        // [Stack visualization] A new frame is pushed on the call stack.
+        currentDepth++;
+        maxDepth = max(maxDepth, currentDepth);
+        printStack("PUSH", index, n);
+
         // If all positions have been filled,
         // one valid string has been formed.
         if (index == n) {
+            // [Stack visualization] This frame is popped on return.
+            printStack("POP ", index, n);
+            currentDepth--;
             return 1;
         }
 
@@ -40,6 +60,9 @@ private:
             }
         }
 
+        // [Stack visualization] This frame is popped on return.
+        printStack("POP ", index, n);
+        currentDepth--;
         return totalWays;
     }
 
@@ -49,7 +72,13 @@ public:
      * digit choices recursively.
      */
     long long countGoodNumbers(int n) {
-        return generateStrings(0, n);
+        long long result = generateStrings(0, n);
+
+        // [Stack visualization] Peak stack depth = space complexity O(n).
+        cout << "Max stack depth reached = " << maxDepth
+             << " frames (n + 1 = " << n + 1 << ")" << endl;
+
+        return result;
     }
 };
 
